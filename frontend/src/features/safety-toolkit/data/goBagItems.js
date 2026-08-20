@@ -1,0 +1,1 @@
+export const goBagItems=['Drinking water for three days','Essential medicines and prescriptions','Torch with spare batteries','Power bank and charging cable','Photo ID and emergency cash','First-aid kit and face masks','Copies of important documents','Whistle, raincoat, and warm layer'];

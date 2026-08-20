@@ -1,0 +1,13 @@
+import {useState} from 'react';
+import PageHeader from '../components/PageHeader';
+import PageFillerExtra from '../components/PageFillerExtra';
+import {createIncident} from '../services/api';
+
+const initial={hazardType:'Flood',severity:'Moderate',locationName:'',latitude:'',longitude:'',description:''};
+
+export default function ReportIncident(){
+  const[form,setForm]=useState(initial),[busy,setBusy]=useState(false),[error,setError]=useState(''),[success,setSuccess]=useState('');
+  const update=(event)=>setForm((current)=>({...current,[event.target.name]:event.target.value}));
+  const submit=async(event)=>{event.preventDefault();setBusy(true);setError('');setSuccess('');try{const session=JSON.parse(sessionStorage.getItem('hazard_session')||'{}');const{data}=await createIncident(form,session.token);setSuccess(`${data.incident.incidentCode} has been recorded. Your report is now with the response team.`);setForm(initial);}catch(requestError){setError(requestError.response?.data?.message||'Unable to submit the incident report.')}finally{setBusy(false)}};
+  return <><PageHeader title="Report an incident"/><p className="page-description">Submit a verified hazard report for dispatch and monitoring.</p><form className="panel incident-form" onSubmit={submit}><div className="form-grid"><label>Hazard type<select name="hazardType" value={form.hazardType} onChange={update}><option>Flood</option><option>Fire</option><option>Cyclone</option><option>Heatwave</option><option>Landslide</option><option>Other</option></select></label><label>Severity<select name="severity" value={form.severity} onChange={update}><option>Low</option><option>Normal</option><option>Moderate</option><option>High</option><option>Critical</option></select></label><label className="wide">Location name<input name="locationName" value={form.locationName} onChange={update} placeholder="e.g. Anna Nagar, Chennai" required/></label><label>Latitude<input name="latitude" type="number" min="-90" max="90" step="any" value={form.latitude} onChange={update} placeholder="13.0827" required/></label><label>Longitude<input name="longitude" type="number" min="-180" max="180" step="any" value={form.longitude} onChange={update} placeholder="80.2707" required/></label><label className="wide">What happened?<textarea name="description" value={form.description} onChange={update} placeholder="Describe the hazard, affected area, and any immediate danger." required rows="5"/></label></div>{error&&<p className="form-error">{error}</p>}{success&&<p className="form-notice">{success}</p>}<button className="submit-incident" disabled={busy}>{busy?'Submitting report…':'Submit incident report'}</button></form><PageFillerExtra type="incidents"/></>;
+}

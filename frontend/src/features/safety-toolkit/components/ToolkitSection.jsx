@@ -1,0 +1,1 @@
+export default function ToolkitSection({eyebrow,title,children,action}){return <section className="toolkit-section"><div className="toolkit-section-head"><div><small>{eyebrow}</small><h2>{title}</h2></div>{action}</div>{children}</section>}
