@@ -1,0 +1,242 @@
+/* Interactive Page Filler Component Styles */
+
+.page-filler-container {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  background: linear-gradient(145deg, #ffffff, #f4f9f7);
+  border: 1px solid #d4e5df;
+  border-radius: 16px;
+  box-shadow: 0 4px 18px rgba(11, 77, 86, 0.05);
+}
+
+.page-filler-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px dashed #e1eae6;
+}
+
+.page-filler-title-box h3 {
+  font: 700 1.2rem 'Playfair Display', Georgia, serif;
+  color: #0b4d56;
+  margin: 0 0 0.25rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.page-filler-title-box p {
+  font-size: 0.78rem;
+  color: #5d7570;
+  margin: 0;
+}
+
+/* Radio Button Controls */
+.filler-radio-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #eef6f3;
+  padding: 0.4rem 0.6rem;
+  border-radius: 50px;
+  border: 1px solid #d0e3dc;
+  flex-wrap: wrap;
+}
+
+.filler-radio-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 50px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #43635c;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  user-select: none;
+}
+
+.filler-radio-label input[type="radio"] {
+  accent-color: #176151;
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+}
+
+.filler-radio-label:hover {
+  background: rgba(23, 97, 81, 0.08);
+  color: #176151;
+}
+
+.filler-radio-label.active {
+  background: #176151;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(23, 97, 81, 0.25);
+}
+
+.filler-radio-label.active input[type="radio"] {
+  accent-color: #ffffff;
+}
+
+/* Content Grid with Hover Cards & Free Images */
+.filler-content-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.filler-card {
+  background: #ffffff;
+  border: 1px solid #e1ece7;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+  position: relative;
+}
+
+.filler-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 24px rgba(11, 77, 86, 0.12);
+  border-color: #51b893;
+}
+
+.filler-card-image-wrap {
+  position: relative;
+  height: 160px;
+  overflow: hidden;
+  background: #0b4d56;
+}
+
+.filler-card-image-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.filler-card:hover .filler-card-image-wrap img {
+  transform: scale(1.08);
+}
+
+.filler-card-badge {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  background: rgba(8, 62, 73, 0.85);
+  backdrop-filter: blur(4px);
+  color: #8ee1bf;
+  padding: 0.25rem 0.6rem;
+  border-radius: 50px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.filler-card-body {
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.filler-card-body h4 {
+  font: 700 1.05rem 'Playfair Display', Georgia, serif;
+  color: #16313a;
+  margin: 0 0 0.4rem 0;
+}
+
+.filler-card-body p {
+  font-size: 0.78rem;
+  color: #617671;
+  line-height: 1.45;
+  margin: 0 0 1rem 0;
+  flex: 1;
+}
+
+/* Action Buttons & Interactions */
+.filler-card-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.filler-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+}
+
+.filler-btn-primary {
+  background: #176151;
+  color: #ffffff;
+}
+
+.filler-btn-primary:hover {
+  background: #10493d;
+  box-shadow: 0 4px 12px rgba(23, 97, 81, 0.25);
+  transform: translateY(-1px);
+}
+
+.filler-btn-secondary {
+  background: #eef6f3;
+  color: #176151;
+  border: 1px solid #c7e0d7;
+}
+
+.filler-btn-secondary:hover {
+  background: #dcf0e8;
+  color: #0b4d56;
+}
+
+.filler-btn-secondary.clicked {
+  background: #d1fae5;
+  border-color: #34d399;
+  color: #065f46;
+}
+
+.filler-feedback-toast {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  background: #e6f7f1;
+  border: 1px solid #8ee1bf;
+  color: #0b4d56;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 768px) {
+  .page-filler-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .filler-radio-group {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}

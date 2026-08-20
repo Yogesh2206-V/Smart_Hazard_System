@@ -1,0 +1,2 @@
+import {BellRing,ClipboardCheck,UsersRound} from 'lucide-react';
+export const adminActions=[{title:'Review incidents',description:'Inspect incoming reports and triage priority cases.',to:'/admin/incidents',icon:ClipboardCheck},{title:'Manage accounts',description:'View every account created in the system.',to:'/account/details',icon:UsersRound},{title:'Monitor alerts',description:'Check alert records and field updates.',to:'/citizen/alerts',icon:BellRing}];

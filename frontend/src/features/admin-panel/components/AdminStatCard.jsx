@@ -1,0 +1,1 @@
+export default function AdminStatCard({metric}){return <article className={`admin-stat ${metric.tone||''}`}><span>{metric.label}</span><strong>{metric.value}</strong><small>Live dashboard total</small></article>}

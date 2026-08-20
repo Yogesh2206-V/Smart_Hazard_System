@@ -1,0 +1,1 @@
+export const statusTone=status=>{const value=String(status||'').toLowerCase();return value.includes('critical')||value.includes('high')?'danger':value.includes('available')||value.includes('resolved')?'success':value.includes('standby')||value.includes('moderate')?'warning':'neutral'};

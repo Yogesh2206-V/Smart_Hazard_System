@@ -1,0 +1,1 @@
+export const safetyTips=['Keep your phone charged when alerts are active.','Do not drive or walk through floodwater.','Share your evacuation plan with one trusted contact.','Keep medicines and documents in a waterproof pouch.','Follow official alerts before sharing information.'];
