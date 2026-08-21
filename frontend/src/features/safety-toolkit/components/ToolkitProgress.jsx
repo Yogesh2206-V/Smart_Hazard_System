@@ -1,0 +1,1 @@
+export default function ToolkitProgress({completed,total}){const percent=total?Math.round(completed/total*100):0;return <div className="toolkit-progress"><div><strong>{percent}%</strong><span>go-bag ready</span></div><div className="toolkit-progress-track"><span style={{width:`${percent}%`}}/></div></div>}

@@ -1,0 +1,1 @@
+export default function PlanField({label,name,value,onChange,placeholder,multiline=false}){return <label className={multiline?'plan-field plan-field-wide':'plan-field'}>{label}{multiline?<textarea name={name} value={value} onChange={onChange} placeholder={placeholder} rows="3"/>:<input name={name} value={value} onChange={onChange} placeholder={placeholder}/>}</label>}

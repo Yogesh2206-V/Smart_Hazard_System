@@ -1,0 +1,1 @@
+export default function AdminTabNav({active,onChange}){return <nav className="admin-tabs">{['Overview','Accounts','Incidents'].map(tab=><button type="button" onClick={()=>onChange(tab)} className={active===tab?'active':''} key={tab}>{tab}</button>)}</nav>}
