@@ -41,9 +41,9 @@ io.on('connection', (socket) => {
 async function startServer() {
   validateSecurityConfiguration();
   await verifyDatabaseConnection();
-  httpServer.listen(port, () => {
-    console.log(`Smart Multi-Hazard API listening on http://localhost:${port}`);
-  });
+  httpServer.listen(port, '0.0.0.0', () => {
+  console.log(`Smart Multi-Hazard API listening on port ${port}`);
+});
 }
 
 startServer().catch((error) => {
