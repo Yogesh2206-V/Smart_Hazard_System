@@ -1,4 +1,5 @@
 import 'dotenv/config';
+
 import cors from 'cors';
 import express from 'express';
 import { createServer } from 'node:http';
@@ -13,10 +14,6 @@ import { validateSecurityConfiguration } from './config/security.js';
 
 const app = express();
 const httpServer = createServer(app);
-
-// ===============================
-// Environment Configuration
-// ===============================
 
 const port = Number(process.env.PORT || 5000);
 
@@ -87,8 +84,7 @@ app.use((error, _request, response, _next) => {
 
   response.status(error.status || 500).json({
     success: false,
-    message:
-      error.message || 'An unexpected server error occurred.',
+    message: error.message || 'An unexpected server error occurred.',
   });
 });
 
@@ -120,13 +116,10 @@ async function startServer() {
   try {
     console.log('Starting Smart Multi-Hazard Backend...');
 
-    // Validate required security configuration
     validateSecurityConfiguration();
 
-    // Verify database connection
     await verifyDatabaseConnection();
 
-    // Render requires the server to listen on process.env.PORT
     httpServer.listen(port, '0.0.0.0', () => {
       console.log(
         `Smart Multi-Hazard API listening on port ${port}`
