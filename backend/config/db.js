@@ -1,23 +1,17 @@
-import mysql from 'mysql2/promise';
+import mongoose from 'mongoose';
 
-const pool = mysql.createPool({
-  host: process.env.DB_HOST || 'localhost',
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || 'hazard_system',
-  port: Number(process.env.DB_PORT || 3306),
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0,
-});
+const mongoURI =
+  process.env.MONGODB_URI ||
+  `mongodb://${process.env.DB_HOST || 'localhost'}:${process.env.DB_PORT || 27017}/${process.env.DB_NAME || 'hazard_system'}`;
 
 export async function verifyDatabaseConnection() {
-  const connection = await pool.getConnection();
   try {
-    await connection.ping();
-  } finally {
-    connection.release();
+    await mongoose.connect(mongoURI);
+    console.log('MongoDB connected successfully');
+  } catch (error) {
+    console.error('MongoDB connection failed:', error.message);
+    throw error;
   }
 }
 
-export default pool;
+export default mongoose;

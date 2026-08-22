@@ -1,15 +1,134 @@
-import {Router} from 'express';
-import pool from '../config/db.js';
-import {requireAdmin,requireAuth} from '../middleware/authMiddleware.js';
+import { Router } from 'express';
+import Incident from '../models/Incident.js';
+import Alert from '../models/Alert.js';
+import Shelter from '../models/Shelter.js';
+import EmergencyTeam from '../models/EmergencyTeam.js';
+import HazardPrediction from '../models/HazardPrediction.js';
+import AuditEvent from '../models/AuditEvent.js';
+import { requireAdmin, requireAuth } from '../middleware/authMiddleware.js';
 
-const router=Router();
-const recordQueries={alerts:'SELECT id,hazard_type,risk_level,affected_area,message,recommended_action,delivery_status,created_at FROM alerts ORDER BY id DESC',incidents:'SELECT id,incident_code,hazard_type,severity,location_name,description,status,source,detected_at,resolved_at FROM incidents ORDER BY id DESC',shelters:'SELECT id,name,capacity,current_occupancy,latitude,longitude,facilities,status,created_at FROM shelters ORDER BY id DESC',responders:'SELECT id,team_code,name,type,members,vehicle,latitude,longitude,status,is_active,updated_at FROM emergency_teams ORDER BY id DESC',analytics:'SELECT hazard_type,COUNT(*) AS total FROM incidents GROUP BY hazard_type ORDER BY total DESC'};
-const count=async(table,condition='1=1')=>{const[rows]=await pool.query(`SELECT COUNT(*) AS total FROM ${table} WHERE ${condition}`);return rows[0].total};
+const router = Router();
 
-router.get('/overview',requireAuth,async(_req,res,next)=>{try{const[incidents,alerts,shelters,responders,predictions]=await Promise.all([count('incidents'),count('alerts'),count('shelters',"status='open'"),count('emergency_teams',"status='available' AND is_active=1"),pool.query('SELECT id,hazard_type,location_name,probability,risk_score,risk_level,latitude,longitude FROM hazard_predictions ORDER BY id DESC LIMIT 20')]);const riskZones=predictions[0].map((row)=>({id:`prediction-${row.id}`,name:row.location_name||'Monitored location',type:row.hazard_type,risk:Number(row.risk_score||row.probability||0),level:row.risk_level,latitude:Number(row.latitude),longitude:Number(row.longitude)}));res.json({success:true,metrics:[{label:'Reported incidents',value:incidents,tone:'orange'},{label:'Active alerts',value:alerts,tone:'red'},{label:'Open shelters',value:shelters,tone:'green'},{label:'Available responders',value:responders,tone:'blue'}],riskZones})}catch(error){next(error)}});
+router.get('/overview', requireAuth, async (_req, res, next) => {
+  try {
+    const [incidents, alerts, shelters, responders, predictions] = await Promise.all([
+      Incident.countDocuments(),
+      Alert.countDocuments(),
+      Shelter.countDocuments({ status: 'open' }),
+      EmergencyTeam.countDocuments({ status: 'available', isActive: true }),
+      HazardPrediction.find().sort({ created_at: -1 }).limit(20),
+    ]);
 
-router.get('/admin/overview',requireAuth,requireAdmin,async(_req,res,next)=>{try{const[teams,events]=await Promise.all([pool.query("SELECT id,team_code,name,type,members,vehicle,status,is_active,updated_at, 0 AS activeCalls FROM emergency_teams WHERE is_active=1 ORDER BY updated_at DESC"),pool.query('SELECT id,title,detail,created_at FROM audit_events ORDER BY created_at DESC LIMIT 10')]);res.json({success:true,teams:teams[0],events:events[0]})}catch(error){next(error)}});
+    const riskZones = predictions.map((row) => ({
+      id: `prediction-${row._id}`,
+      name: row.locationName || 'Monitored location',
+      type: row.hazardType,
+      risk: Number(row.riskScore || row.probability || 0),
+      level: row.riskLevel,
+      latitude: Number(row.latitude),
+      longitude: Number(row.longitude),
+    }));
 
-router.get('/records/:resource',requireAuth,async(req,res,next)=>{try{const query=recordQueries[req.params.resource];if(!query)return res.status(404).json({success:false,message:'Unknown dashboard resource.'});const[records]=await pool.query(query);res.json({success:true,resource:req.params.resource,records});}catch(error){next(error)}});
-router.get('/risk-map',requireAuth,async(_req,res,next)=>{try{const[predictions,incidents,shelters,responders]=await Promise.all([pool.query('SELECT id,hazard_type,location_name,latitude,longitude,risk_score,risk_level FROM hazard_predictions ORDER BY id DESC LIMIT 100'),pool.query('SELECT id,hazard_type,location_name,latitude,longitude,severity,status FROM incidents WHERE latitude IS NOT NULL AND longitude IS NOT NULL ORDER BY id DESC LIMIT 100'),pool.query('SELECT id,name,latitude,longitude,status,capacity,current_occupancy FROM shelters ORDER BY id DESC LIMIT 100'),pool.query('SELECT id,name,latitude,longitude,status,type FROM emergency_teams WHERE is_active=1 ORDER BY id DESC LIMIT 100')]);const zones=[...predictions[0].map((row)=>({id:`prediction-${row.id}`,name:row.location_name||'Prediction',type:row.hazard_type,risk:Number(row.risk_score||0),level:row.risk_level,latitude:Number(row.latitude),longitude:Number(row.longitude)})),...incidents[0].map((row)=>({id:`incident-${row.id}`,name:row.location_name||'Incident',type:row.hazard_type,risk:0,level:row.severity,latitude:Number(row.latitude),longitude:Number(row.longitude)}))];res.json({success:true,zones,shelters:shelters[0],responders:responders[0]});}catch(error){next(error)}});
+    res.json({
+      success: true,
+      metrics: [
+        { label: 'Reported incidents', value: incidents, tone: 'orange' },
+        { label: 'Active alerts', value: alerts, tone: 'red' },
+        { label: 'Open shelters', value: shelters, tone: 'green' },
+        { label: 'Available responders', value: responders, tone: 'blue' },
+      ],
+      riskZones,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get('/admin/overview', requireAuth, requireAdmin, async (_req, res, next) => {
+  try {
+    const [teams, events] = await Promise.all([
+      EmergencyTeam.find({ isActive: true }).sort({ updated_at: -1 }),
+      AuditEvent.find().sort({ created_at: -1 }).limit(10),
+    ]);
+
+    res.json({
+      success: true,
+      teams: teams.map((team) => ({ ...team.toObject(), activeCalls: 0 })),
+      events,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get('/records/:resource', requireAuth, async (req, res, next) => {
+  try {
+    const resource = req.params.resource;
+    let records;
+
+    switch (resource) {
+      case 'alerts':
+        records = await Alert.find().sort({ created_at: -1 });
+        break;
+      case 'incidents':
+        records = await Incident.find().sort({ created_at: -1 });
+        break;
+      case 'shelters':
+        records = await Shelter.find().sort({ created_at: -1 });
+        break;
+      case 'responders':
+        records = await EmergencyTeam.find().sort({ updated_at: -1 });
+        break;
+      case 'analytics':
+        records = await Incident.aggregate([
+          { $group: { _id: '$hazardType', total: { $sum: 1 } } },
+          { $sort: { total: -1 } },
+        ]);
+        break;
+      default:
+        return res.status(404).json({ success: false, message: 'Unknown dashboard resource.' });
+    }
+
+    res.json({ success: true, resource, records });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get('/risk-map', requireAuth, async (_req, res, next) => {
+  try {
+    const [predictions, incidents, shelters, responders] = await Promise.all([
+      HazardPrediction.find().sort({ created_at: -1 }).limit(100),
+      Incident.find({ latitude: { $ne: null }, longitude: { $ne: null } }).sort({ created_at: -1 }).limit(100),
+      Shelter.find().sort({ created_at: -1 }).limit(100),
+      EmergencyTeam.find({ isActive: true }).sort({ updated_at: -1 }).limit(100),
+    ]);
+
+    const zones = [
+      ...predictions.map((row) => ({
+        id: `prediction-${row._id}`,
+        name: row.locationName || 'Prediction',
+        type: row.hazardType,
+        risk: Number(row.riskScore || 0),
+        level: row.riskLevel,
+        latitude: Number(row.latitude),
+        longitude: Number(row.longitude),
+      })),
+      ...incidents.map((row) => ({
+        id: `incident-${row._id}`,
+        name: row.locationName || 'Incident',
+        type: row.hazardType,
+        risk: 0,
+        level: row.severity,
+        latitude: Number(row.latitude),
+        longitude: Number(row.longitude),
+      })),
+    ];
+
+    res.json({ success: true, zones, shelters, responders });
+  } catch (error) {
+    next(error);
+  }
+});
+
 export default router;
