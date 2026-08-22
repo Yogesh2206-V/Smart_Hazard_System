@@ -17,6 +17,10 @@ const httpServer = createServer(app);
 
 const port = Number(process.env.PORT || 5000);
 
+// ========================================
+// CORS CONFIGURATION
+// ========================================
+
 const clientOrigins = (
   process.env.CLIENT_ORIGIN ||
   'http://localhost:5173,http://127.0.0.1:5173'
@@ -25,28 +29,62 @@ const clientOrigins = (
   .map((origin) => origin.trim())
   .filter(Boolean);
 
-// ===============================
+console.log('Allowed CORS origins:', clientOrigins);
+
+// ========================================
 // CORS
-// ===============================
+// ========================================
 
 app.use(
   cors({
-    origin: clientOrigins,
+    origin: (origin, callback) => {
+      // Allow requests without Origin header
+      // such as Postman, curl, Render health checks, etc.
+      if (!origin) {
+        return callback(null, true);
+      }
+
+      if (clientOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      console.warn(`CORS blocked origin: ${origin}`);
+      return callback(new Error('Not allowed by CORS'));
+    },
+
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+    ],
+
     credentials: true,
   })
 );
 
-// ===============================
-// Middleware
-// ===============================
+// ========================================
+// MIDDLEWARE
+// ========================================
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// ===============================
-// Health Check
-// ===============================
+// ========================================
+// ROOT ROUTE
+// ========================================
+
+app.get('/', (_request, response) => {
+  response.status(200).json({
+    success: true,
+    message: 'Smart Multi-Hazard Backend is running',
+    health: '/api/health',
+  });
+});
+
+// ========================================
+// HEALTH CHECK
+// ========================================
 
 app.get('/api/health', (_request, response) => {
   response.status(200).json({
@@ -56,17 +94,17 @@ app.get('/api/health', (_request, response) => {
   });
 });
 
-// ===============================
-// API Routes
-// ===============================
+// ========================================
+// API ROUTES
+// ========================================
 
 app.use('/api/auth', authRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/incidents', incidentRoutes);
 
-// ===============================
-// 404 Handler
-// ===============================
+// ========================================
+// 404 HANDLER
+// ========================================
 
 app.use((_request, response) => {
   response.status(404).json({
@@ -75,9 +113,9 @@ app.use((_request, response) => {
   });
 });
 
-// ===============================
-// Global Error Handler
-// ===============================
+// ========================================
+// GLOBAL ERROR HANDLER
+// ========================================
 
 app.use((error, _request, response, _next) => {
   console.error('Server Error:', error);
@@ -88,9 +126,9 @@ app.use((error, _request, response, _next) => {
   });
 });
 
-// ===============================
-// Socket.IO
-// ===============================
+// ========================================
+// SOCKET.IO
+// ========================================
 
 const io = new Server(httpServer, {
   cors: {
@@ -108,28 +146,34 @@ io.on('connection', (socket) => {
   });
 });
 
-// ===============================
-// Start Server
-// ===============================
+// ========================================
+// START SERVER
+// ========================================
 
 async function startServer() {
   try {
+    console.log('========================================');
     console.log('Starting Smart Multi-Hazard Backend...');
+    console.log('========================================');
+
+    console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
+    console.log(`Port: ${port}`);
 
     validateSecurityConfiguration();
 
     await verifyDatabaseConnection();
 
     httpServer.listen(port, '0.0.0.0', () => {
-      console.log(
-        `Smart Multi-Hazard API listening on port ${port}`
-      );
+      console.log('========================================');
+      console.log(`Smart Multi-Hazard API running on port ${port}`);
+      console.log(`Health check: /api/health`);
+      console.log('========================================');
     });
   } catch (error) {
-    console.error(
-      'Backend startup failed:',
-      error.message
-    );
+    console.error('========================================');
+    console.error('Backend startup failed:');
+    console.error(error);
+    console.error('========================================');
 
     process.exit(1);
   }
